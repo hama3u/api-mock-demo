@@ -1,0 +1,67 @@
+{
+  "uuid": "11111111-1111-1111-1111-111111111111",
+  "lastMigration": 32,
+  "name": "デモ 2.1 - 静的レスポンス",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "21111111-1111-1111-1111-111111111111",
+      "type": "http",
+      "documentation": "静的なユーザーリストを返す",
+      "method": "get",
+      "endpoint": "users",
+      "responses": [
+        {
+          "uuid": "31111111-1111-1111-1111-111111111111",
+          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"Mockoon の静的レスポンスです\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 3, \"name\": \"Mockoon User C\", \"role\": \"UIデザイナー\", \"department\": \"デザイン部\" }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Success",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "enabled": true,
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    { "key": "Content-Type", "value": "application/json" },
+    { "key": "Access-Control-Allow-Origin", "value": "*" },
+    { "key": "Access-Control-Allow-Headers", "value": "*" },
+    { "key": "Access-Control-Allow-Methods", "value": "*" }
+  ],
+  "proxyReqHeaders": [{ "key": "", "value": "" }],
+  "proxyResHeaders": [{ "key": "", "value": "" }],
+  "data": [],
+  "callbacks": []
+}

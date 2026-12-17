@@ -1,0 +1,67 @@
+{
+  "uuid": "11111111-2222-1111-1111-111111111111",
+  "lastMigration": 32,
+  "name": "デモ 2.2 - Faker.js ダミーデータ",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "21111111-2222-1111-1111-111111111111",
+      "type": "http",
+      "documentation": "Faker.js でランダムなユーザーデータを生成",
+      "method": "get",
+      "endpoint": "users",
+      "responses": [
+        {
+          "uuid": "31111111-2222-1111-1111-111111111111",
+          "body": "{\n  \"source\": \"Mockoon (Faker.js)\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"Faker.js でランダム生成されたデータです\",\n  \"users\": [\n    {{#repeat 3}}\n    {\n      \"id\": {{@index}},\n      \"name\": \"{{faker 'person.fullName'}}\",\n      \"email\": \"{{faker 'internet.email'}}\",\n      \"role\": \"{{faker 'person.jobTitle'}}\",\n      \"department\": \"{{faker 'commerce.department'}}\"\n    }{{#unless @last}},{{/unless}}\n    {{/repeat}}\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "Faker Success",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "enabled": true,
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    { "key": "Content-Type", "value": "application/json" },
+    { "key": "Access-Control-Allow-Origin", "value": "*" },
+    { "key": "Access-Control-Allow-Headers", "value": "*" },
+    { "key": "Access-Control-Allow-Methods", "value": "*" }
+  ],
+  "proxyReqHeaders": [{ "key": "", "value": "" }],
+  "proxyResHeaders": [{ "key": "", "value": "" }],
+  "data": [],
+  "callbacks": []
+}

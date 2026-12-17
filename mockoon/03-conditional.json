@@ -1,0 +1,94 @@
+{
+  "uuid": "11111111-3333-1111-1111-111111111111",
+  "lastMigration": 32,
+  "name": "デモ 2.3 - 条件分岐",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "0.0.0.0",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "21111111-3333-1111-1111-111111111111",
+      "type": "http",
+      "documentation": "query param status=error のとき 500、それ以外は 200",
+      "method": "get",
+      "endpoint": "users",
+      "responses": [
+        {
+          "uuid": "31111111-3333-aaaa-1111-111111111111",
+          "body": "{\n  \"source\": \"Mockoon\",\n  \"error\": true,\n  \"message\": \"500 Internal Server Error が返りました\",\n  \"detail\": \"クエリパラメータ status=error が送信されたため\"\n}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "500 Error (status=error)",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [
+            {
+              "target": "query",
+              "modifier": "status",
+              "value": "error",
+              "invert": false,
+              "operator": "equals"
+            }
+          ],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": false,
+          "crudKey": "id",
+          "callbacks": []
+        },
+        {
+          "uuid": "31111111-3333-bbbb-1111-111111111111",
+          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"正常なレスポンスです (status=ok)\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" }\n  ]\n}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "200 OK (default)",
+          "headers": [{ "key": "Content-Type", "value": "application/json" }],
+          "bodyType": "INLINE",
+          "filePath": "",
+          "databucketID": "",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "enabled": true,
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    { "key": "Content-Type", "value": "application/json" },
+    { "key": "Access-Control-Allow-Origin", "value": "*" },
+    { "key": "Access-Control-Allow-Headers", "value": "*" },
+    { "key": "Access-Control-Allow-Methods", "value": "*" }
+  ],
+  "proxyReqHeaders": [{ "key": "", "value": "" }],
+  "proxyResHeaders": [{ "key": "", "value": "" }],
+  "data": [],
+  "callbacks": []
+}
