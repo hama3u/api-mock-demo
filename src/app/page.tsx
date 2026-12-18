@@ -11,6 +11,7 @@ type FetchStatus = "idle" | "loading" | "success" | "error";
 interface ScenarioState {
   status: FetchStatus;
   data: Record<string, unknown> | null;
+  rawBody: string | null;
   error: string;
   httpStatus: number | null;
 }
@@ -22,30 +23,33 @@ function useScenario() {
   const [state, setState] = useState<ScenarioState>({
     status: "idle",
     data: null,
+    rawBody: null,
     error: "",
     httpStatus: null,
   });
 
   const execute = useCallback(async (url: string) => {
-    setState({ status: "loading", data: null, error: "", httpStatus: null });
+    setState({ status: "loading", data: null, rawBody: null, error: "", httpStatus: null });
     try {
       const res = await fetch(url);
       const httpStatus = res.status;
+      const rawBody = await res.text();
       let data: Record<string, unknown> | null = null;
       try {
-        data = await res.json();
+        data = JSON.parse(rawBody);
       } catch {
-        // non-JSON body
+        console.warn("[api-mock-demo] JSON.parse failed. Raw body:", rawBody);
       }
       if (res.ok) {
-        setState({ status: "success", data, error: "", httpStatus });
+        setState({ status: "success", data, rawBody, error: "", httpStatus });
       } else {
-        setState({ status: "error", data, error: `HTTP ${res.status}: ${res.statusText}`, httpStatus });
+        setState({ status: "error", data, rawBody, error: `HTTP ${res.status}: ${res.statusText}`, httpStatus });
       }
     } catch (e) {
       setState({
         status: "error",
         data: null,
+        rawBody: null,
         error: e instanceof Error ? e.message : "Network error",
         httpStatus: null,
       });
@@ -124,7 +128,7 @@ function SectionLabel({ step, title, color }: { step: string; title: string; col
   );
 }
 
-function ResponseDisplay({ status, data, error, httpStatus, prominentLoader = false }: ScenarioState & { prominentLoader?: boolean }) {
+function ResponseDisplay({ status, data, rawBody, error, httpStatus, prominentLoader = false }: ScenarioState & { prominentLoader?: boolean }) {
   if (status === "idle") {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-gray-400">
@@ -222,7 +226,9 @@ function ResponseDisplay({ status, data, error, httpStatus, prominentLoader = fa
           レスポンス JSON を表示
         </summary>
         <pre className="mt-2 bg-gray-900 text-green-400 rounded-xl p-4 text-xs overflow-auto font-mono">
-          {JSON.stringify(data ?? { error }, null, 2)}
+          {data !== null
+            ? JSON.stringify(data, null, 2)
+            : (rawBody ?? "(レスポンスボディなし)")}
         </pre>
       </details>
     </div>
@@ -236,12 +242,12 @@ const GUIDE_21_CLI = `npx @mockoon/cli start --data ./mockoon/01-static.json`;
 
 const GUIDE_21_BODY = `{
   "source": "Mockoon",
-  "timestamp": "{{now 'iso'}}",
+  "timestamp": "{{now 'YYYY-MM-DD HH:mm:ss'}}",
   "message": "Mockoon の静的レスポンスです",
   "users": [
-    { "id": 1, "name": "Mockoon User A", "role": "フロントエンドエンジニア", ... },
-    { "id": 2, "name": "Mockoon User B", "role": "バックエンドエンジニア", ... },
-    { "id": 3, "name": "Mockoon User C", "role": "UIデザイナー", ... }
+    { "id": 1, "name": "Mockoon User A", "role": "フロントエンドエンジニア", "department": "プロダクト開発部" },
+    { "id": 2, "name": "Mockoon User B", "role": "バックエンドエンジニア", "department": "プロダクト開発部" },
+    { "id": 3, "name": "Mockoon User C", "role": "UIデザイナー", "department": "デザイン部" }
   ]
 }`;
 
@@ -268,11 +274,22 @@ const GUIDE_23_RULES = `GET /users にレスポンスを2つ設定:
 
 [レスポンス 1] status=error のとき → HTTP 500
   ルール: query param "status" equals "error"
-  Body: { "error": true, "message": "500 Internal Server Error..." }
+  Body: {
+    "source": "Mockoon",
+    "error": true,
+    "message": "500 Internal Server Error が返りました",
+    "detail": "クエリパラメータ status=error が送信されたため"
+  }
 
 [レスポンス 2] デフォルト → HTTP 200
   ルール: なし (default: true)
-  Body: { "source": "Mockoon", "users": [...] }`;
+  Body: {
+    "source": "Mockoon",
+    "users": [
+      { "id": 1, "name": "Mockoon User A", "role": "フロントエンドエンジニア", "department": "プロダクト開発部" },
+      { "id": 2, "name": "Mockoon User B", "role": "バックエンドエンジニア", "department": "プロダクト開発部" }
+    ]
+  }`;
 
 const GUIDE_23_JSON = `"rules": [
   {
@@ -291,9 +308,9 @@ export const handlers = [
       source: "MSW",
       message: "MSW の基本レスポンスです",
       users: [
-        { id: 1, name: "山田 太郎", role: "フロントエンドエンジニア", ... },
-        { id: 2, name: "鈴木 花子", role: "バックエンドエンジニア", ... },
-        { id: 3, name: "田中 次郎", role: "UIデザイナー", ... },
+        { id: 1, name: "山田 太郎", role: "フロントエンドエンジニア", department: "プロダクト開発部" },
+        { id: 2, name: "鈴木 花子", role: "バックエンドエンジニア", department: "プロダクト開発部" },
+        { id: 3, name: "田中 次郎", role: "UIデザイナー", department: "デザイン部" },
       ],
     });
   }),
@@ -317,8 +334,8 @@ const GUIDE_32_HANDLERS = `http.get("http://localhost:3001/users", ({ request })
       source: "MSW",
       scenario: "type-B",
       users: [
-        { id: 10, name: "デザイナー A", role: "UIデザイナー", ... },
-        { id: 11, name: "デザイナー B", role: "UXデザイナー", ... },
+        { id: 10, name: "デザイナー A", role: "UIデザイナー", department: "デザイン部" },
+        { id: 11, name: "デザイナー B", role: "UXデザイナー", department: "デザイン部" },
       ],
     });
   }
@@ -328,7 +345,7 @@ const GUIDE_32_HANDLERS = `http.get("http://localhost:3001/users", ({ request })
     source: "MSW",
     scenario: "type-A",
     users: [
-      { id: 1, name: "山田 太郎", role: "フロントエンドエンジニア", ... },
+      { id: 1, name: "山田 太郎", role: "フロントエンドエンジニア", department: "プロダクト開発部" },
     ],
   });
 })`;
@@ -343,7 +360,13 @@ http.get("http://localhost:3001/users", async ({ request }) => {
     await delay(2000); // 2000ms 待機
   }
 
-  return HttpResponse.json({ source: "MSW", users: [...] });
+  return HttpResponse.json({
+    source: "MSW",
+    users: [
+      { id: 1, name: "山田 太郎", role: "フロントエンドエンジニア", department: "プロダクト開発部" },
+      { id: 2, name: "鈴木 花子", role: "バックエンドエンジニア", department: "プロダクト開発部" },
+    ],
+  });
 })`;
 
 // ============================================================
@@ -417,7 +440,7 @@ export default function Home() {
             <div className="mb-4"><EndpointBadge url={`${API_BASE}/users`} /></div>
             <FetchButton onClick={() => step0.execute(`${API_BASE}/users`)} loading={step0.status === "loading"} />
             <div className="mt-4">
-              <ResponseDisplay status={step0.status} data={step0.data} error={step0.error} httpStatus={step0.httpStatus} />
+              <ResponseDisplay status={step0.status} data={step0.data} rawBody={step0.rawBody} error={step0.error} httpStatus={step0.httpStatus} />
             </div>
           </div>
         </section>
@@ -443,7 +466,7 @@ export default function Home() {
                 <div className="mb-4"><EndpointBadge url={`${API_BASE}/users`} /></div>
                 <FetchButton onClick={() => step21.execute(`${API_BASE}/users`)} loading={step21.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step21.status} data={step21.data} error={step21.error} httpStatus={step21.httpStatus} />
+                  <ResponseDisplay status={step21.status} data={step21.data} rawBody={step21.rawBody} error={step21.error} httpStatus={step21.httpStatus} />
                 </div>
                 <Guide title="🟠 Mockoon 設定ガイド (2.1)">
                   <div>
@@ -474,7 +497,7 @@ export default function Home() {
                 <div className="mb-4"><EndpointBadge url={`${API_BASE}/users`} /></div>
                 <FetchButton onClick={() => step22.execute(`${API_BASE}/users`)} loading={step22.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step22.status} data={step22.data} error={step22.error} httpStatus={step22.httpStatus} />
+                  <ResponseDisplay status={step22.status} data={step22.data} rawBody={step22.rawBody} error={step22.error} httpStatus={step22.httpStatus} />
                 </div>
                 <Guide title="🟠 Mockoon 設定ガイド (2.2)">
                   <div>
@@ -522,7 +545,7 @@ export default function Home() {
                 <div className="mb-4"><EndpointBadge url={`${API_BASE}/users?status=${step23Param}`} /></div>
                 <FetchButton onClick={() => step23.execute(`${API_BASE}/users?status=${step23Param}`)} loading={step23.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step23.status} data={step23.data} error={step23.error} httpStatus={step23.httpStatus} />
+                  <ResponseDisplay status={step23.status} data={step23.data} rawBody={step23.rawBody} error={step23.error} httpStatus={step23.httpStatus} />
                 </div>
                 <Guide title="🟠 Mockoon 設定ガイド (2.3)">
                   <div>
@@ -602,7 +625,7 @@ export default function Home() {
                 <div className="mb-4"><EndpointBadge url={`${API_BASE}/users`} /></div>
                 <FetchButton onClick={() => step31.execute(`${API_BASE}/users`)} loading={step31.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step31.status} data={step31.data} error={step31.error} httpStatus={step31.httpStatus} />
+                  <ResponseDisplay status={step31.status} data={step31.data} rawBody={step31.rawBody} error={step31.error} httpStatus={step31.httpStatus} />
                 </div>
                 <Guide title="🟣 MSW 設定ガイド (3.1)">
                   <div>
@@ -655,7 +678,7 @@ export default function Home() {
                 <div className="mb-4"><EndpointBadge url={`${API_BASE}/users?type=${step32Param}`} /></div>
                 <FetchButton onClick={() => step32.execute(`${API_BASE}/users?type=${step32Param}`)} loading={step32.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step32.status} data={step32.data} error={step32.error} httpStatus={step32.httpStatus} />
+                  <ResponseDisplay status={step32.status} data={step32.data} rawBody={step32.rawBody} error={step32.error} httpStatus={step32.httpStatus} />
                 </div>
                 <Guide title="🟣 MSW 設定ガイド (3.2)">
                   <div>
@@ -678,7 +701,7 @@ export default function Home() {
                 <p className="text-xs text-gray-400 mb-4 ml-1">※ delay(2000) — 2秒の遅延</p>
                 <FetchButton onClick={() => step33.execute(`${API_BASE}/users?delay=true`)} loading={step33.status === "loading"} />
                 <div className="mt-4">
-                  <ResponseDisplay status={step33.status} data={step33.data} error={step33.error} httpStatus={step33.httpStatus} prominentLoader />
+                  <ResponseDisplay status={step33.status} data={step33.data} rawBody={step33.rawBody} error={step33.error} httpStatus={step33.httpStatus} prominentLoader />
                 </div>
                 <Guide title="🟣 MSW 設定ガイド (3.3)">
                   <div>

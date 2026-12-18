@@ -17,7 +17,7 @@
       "responses": [
         {
           "uuid": "31111111-1111-1111-1111-111111111111",
-          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"Mockoon の静的レスポンスです\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 3, \"name\": \"Mockoon User C\", \"role\": \"UIデザイナー\", \"department\": \"デザイン部\" }\n  ]\n}",
+          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'YYYY-MM-DD HH:mm:ss'}}\",\n  \"message\": \"Mockoon の静的レスポンスです\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 3, \"name\": \"Mockoon User C\", \"role\": \"UIデザイナー\", \"department\": \"デザイン部\" }\n  ]\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Success",

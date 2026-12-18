@@ -44,7 +44,7 @@
         },
         {
           "uuid": "31111111-3333-bbbb-1111-111111111111",
-          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"正常なレスポンスです (status=ok)\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" }\n  ]\n}",
+          "body": "{\n  \"source\": \"Mockoon\",\n  \"timestamp\": \"{{now 'YYYY-MM-DD HH:mm:ss'}}\",\n  \"message\": \"正常なレスポンスです (status=ok)\",\n  \"users\": [\n    { \"id\": 1, \"name\": \"Mockoon User A\", \"role\": \"フロントエンドエンジニア\", \"department\": \"プロダクト開発部\" },\n    { \"id\": 2, \"name\": \"Mockoon User B\", \"role\": \"バックエンドエンジニア\", \"department\": \"プロダクト開発部\" }\n  ]\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "200 OK (default)",

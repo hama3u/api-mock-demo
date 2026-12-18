@@ -17,7 +17,7 @@
       "responses": [
         {
           "uuid": "31111111-2222-1111-1111-111111111111",
-          "body": "{\n  \"source\": \"Mockoon (Faker.js)\",\n  \"timestamp\": \"{{now 'iso'}}\",\n  \"message\": \"Faker.js でランダム生成されたデータです\",\n  \"users\": [\n    {{#repeat 3}}\n    {\n      \"id\": {{@index}},\n      \"name\": \"{{faker 'person.fullName'}}\",\n      \"email\": \"{{faker 'internet.email'}}\",\n      \"role\": \"{{faker 'person.jobTitle'}}\",\n      \"department\": \"{{faker 'commerce.department'}}\"\n    }{{#unless @last}},{{/unless}}\n    {{/repeat}}\n  ]\n}",
+          "body": "{\n  \"source\": \"Mockoon (Faker.js)\",\n  \"timestamp\": \"{{now 'YYYY-MM-DD HH:mm:ss'}}\",\n  \"message\": \"Faker.js でランダム生成されたデータです\",\n  \"users\": [\n    {{#repeat 3}}\n    {\n      \"id\": {{@index}},\n      \"name\": \"{{faker 'person.fullName'}}\",\n      \"email\": \"{{faker 'internet.email'}}\",\n      \"role\": \"{{faker 'person.jobTitle'}}\",\n      \"department\": \"{{faker 'commerce.department'}}\"\n    }{{#unless @last}},{{/unless}}\n    {{/repeat}}\n  ]\n}",
           "latency": 0,
           "statusCode": 200,
           "label": "Faker Success",
